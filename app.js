@@ -3,16 +3,17 @@ const dbSangaConnectHu = require("./database/connection")
 const User = require("./modles/userModel")
 const Blog = require("./modles/blogModel")
 const app = express()
+const bcrypt = require("bcrypt")
 
 dbSangaConnectHu()
-
+app.use(express.json())
 
 app.get("/",function(req,res){
     res.send("Hello world!!")
 })
 
 app.get("/about",function(req,res){
-    res.send("Hello world!! \n \t \t \t  You are in about section")
+    res.send("Hello world!! \n  You are in about section")
 })
 
 app.get("/contact",function(req,res){
@@ -38,10 +39,39 @@ app.get("/fetch-blog",async function(req,res){
     })
 })
 
-app.post("/register", function(req,res){
-    console.log(req)
-})
+app.post("/register", async function(req,res){
+    const firstName = req.body.firstName
+    const lastName = req.body.lastName
+    const Email = req.body.Email
+    const Password = req.body.password
+    // const {firstName,lastName,Email} = req.body
+    await User.create({
+        firstName : firstName,
+        lastName : lastName,
+        Email : Email,
+        password : bcrypt.hashSync(Password,10)
+    })
+    res.json({
+        message : "User Registered Successfully!!!"
+    })
+ })
 
+ app.delete("/delete/:id",async function(req,res){
+    const id = req.params.id
+    await User.findByIdAndDelete(id)
+    res.json({
+        message: "Id Deleted !!!"
+    })
+ })
+
+  app.delete("/delete",async function(req,res){
+    const data = req.body
+    const id = data.id
+    await User.findByIdAndDelete(id)
+    res.json({
+        message: "Id <" + id + ">Deleted !!!"
+    })
+ })
 app.listen(3000,function(){
     console.log("Server has started at port 3000")
 })
