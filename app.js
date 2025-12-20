@@ -72,6 +72,29 @@ app.post("/register", async function(req,res){
         message: "Id <" + id + ">Deleted !!!"
     })
  })
+ // For Blog --> Create and delete Blog 
+ app.post("/blog-create",async function(req,res){
+    const {title, subtitle,description} = req.body
+    await Blog.create({
+        title,
+        subtitle,
+        description
+    })
+    res.json({
+
+        message : "Blog created successfully!!!",
+    })
+ })
+
+ app.delete("/delete-blog/:id", async function(req,res){
+    const id = req.params.id
+    await Blog.findByIdAndDelete(id)
+    res.json({
+        message: "Id <" + id + "> from Blog Deleted !!!"
+    })
+
+ })
+
 app.listen(3000,function(){
     console.log("Server has started at port 3000")
 })
