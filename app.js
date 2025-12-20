@@ -38,6 +38,10 @@ app.get("/fetch-blog",async function(req,res){
     })
 })
 
+app.post("/register", function(req,res){
+    console.log(req)
+})
+
 app.listen(3000,function(){
     console.log("Server has started at port 3000")
 })
