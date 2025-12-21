@@ -1,7 +1,7 @@
 const mongoose = require("mongoose")
 
 async function dbSangaConnectHu(){
-    await mongoose.connect("mongodb+srv://NodeJsWorkshop:NodeJsWorkshop@cluster0.jdbpkjo.mongodb.net/?appName=Cluster0")
+    await mongoose.connect(process.env.CONNECTION_STRING)
     console.log("DataBase conmnected Sucessfully")
 }
 

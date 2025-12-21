@@ -4,6 +4,7 @@ const User = require("./modles/userModel")
 const Blog = require("./modles/blogModel")
 const app = express()
 const bcrypt = require("bcrypt")
+require("dotenv").config()
 
 dbSangaConnectHu()
 app.use(express.json())
@@ -32,10 +33,47 @@ app.get("/fetch-users",async function(req,res){
     })
 })
 
+app.get("/fetch-user/:id",async function(req,res){
+    const id = req.params.id
+    const data = await User.findById(id).select(["-Email","-__v"])
+    res.json(data)
+    console.log(data)
+})
+
 app.get("/fetch-blog",async function(req,res){
     const data = await Blog.find()
     res.json({
         data : data
+    })
+})
+
+app.get("/fetch-blog/:id", async function(req,res){
+    const data = await Blog.findById(req.params.id).select(["-title","-__v"])
+    res.json(data)
+    console.log(data)
+})
+
+app.patch("/update-user/:id", async function(req,res){
+    const id = req.params.id
+    const firstName = req.body.firstName
+    const lastName = req.body.lastName
+    await User.findByIdAndUpdate(id,{
+        firstName : firstName,
+        lastName : lastName
+    })
+    res.json({
+        message : "Updated successfully!!"
+    })
+})
+
+app.patch("/update-blog/:id", async function(req,res){
+    const id = req.params.id
+    const title = req.body.title
+    await Blog.findByIdAndUpdate(id,{
+        title : title
+    })
+    res.json({
+        message : "Blog Updated successfully!!"
     })
 })
 
@@ -94,6 +132,40 @@ app.post("/register", async function(req,res){
     })
 
  })
+
+// Login 
+app.post("/login",async function(req,res){
+    const email = req.body.email
+    const password = req.body.password
+    // const {email,password} = req.body
+    const data = await User.findOne({Email:email})
+    if(!data){
+        res.json({
+            message : "Not registered!!"
+        })
+    }else{
+        const isMatched = bcrypt.compareSync(password,data.password)
+        if(isMatched){
+            res.json({
+                "message" : "Logged in successfully!!"
+            })
+        }else{
+            res.json({
+                "message": "Invalid Password"
+            })
+        }
+    }
+})
+
+
+
+
+
+
+
+
+
+
 
 app.listen(3000,function(){
     console.log("Server has started at port 3000")
